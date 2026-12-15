@@ -6,7 +6,7 @@ Native Android network-monitoring project.
 - Installed, launchable app inventory with app icons and package names.
 - Per-UID received and transmitted byte counters using Android `TrafficStats`, where the device exposes them.
 - Live refresh every two seconds while the dashboard is open.
-- Device-wide totals derived from the visible app UID counters.
+- Aggregate totals for the visible launchable-app UIDs only (not a complete device-wide total).
 - Explicit UI distinction between measured byte counters and packet-level connection details that are not implemented.
 
 ## Not implemented yet

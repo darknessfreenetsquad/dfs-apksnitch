@@ -164,7 +164,7 @@ class MainActivity : Activity() {
         title.addView(text("ANDROID UID COUNTERS", 10, green, true))
         box.addView(title)
         val stats = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(panel); setPadding(14, 14, 14, 14) }
-        stats.addView(text("DEVICE TRAFFIC TOTAL", 10, muted, true))
+        stats.addView(text("VISIBLE APP TRAFFIC TOTAL", 10, muted, true))
         totalText = text("↓ --   ↑ --", 22, Color.WHITE, true).apply { setPadding(0, 8, 0, 0) }
         stats.addView(totalText)
         stats.addView(text("Updates while this screen is open · totals since device boot", 10, muted, false).apply { setPadding(0, 6, 0, 0) })
