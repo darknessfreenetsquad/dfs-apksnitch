@@ -111,7 +111,7 @@ class MainActivity : Activity() {
         box.addView(secure)
         val search = EditText(this).apply {
             hint = "⌕  SEARCH APPLICATIONS"; setHintTextColor(muted); setTextColor(Color.WHITE); textSize = 12f
-            singleLine = true; setPadding(10, 2, 10, 2); setBackgroundColor(rowColor)
+            setSingleLine(true); setPadding(10, 2, 10, 2); setBackgroundColor(rowColor)
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { filter = s?.toString()?.trim()?.lowercase(Locale.ROOT) ?: ""; populateApps() }
