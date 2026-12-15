@@ -21,7 +21,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.view.setPadding
 
 class MainActivity : Activity() {
     private val bg = Color.rgb(15, 16, 16)
