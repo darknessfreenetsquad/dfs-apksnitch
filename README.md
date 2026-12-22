@@ -4,7 +4,7 @@ Native Android app-traffic dashboard. This project is a compatibility-oriented r
 
 ## Current interface and capabilities
 
-- Uses the user-provided Gojo image as a darkened, full-screen app wallpaper.
+- Uses the user-provided Gojo image as a darkened, full-screen app wallpaper and the DFS artwork as the Android launcher icon.
 - Provides bottom navigation for Apps, Live, Servers, Countries, and Settings, plus per-app Overview, Connections, Servers, and Permissions tabs.
 - Shows protocol filter chips for All, HTTP, HTTPS, TLS, SSL, DNS, and Other.
 - Lists installed launchable apps visible to Android's package-visibility rules, with names, icons, and package IDs.
