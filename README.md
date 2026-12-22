@@ -2,19 +2,26 @@
 
 Native Android app-traffic dashboard. This project is a compatibility-oriented reimplementation, not the original App Snitch app or a feature-complete clone.
 
-## What this build does
+## Current interface and capabilities
 
+- Uses the user-provided Gojo image as a darkened, full-screen app wallpaper.
+- Provides bottom navigation for Apps, Live, Servers, Countries, and Settings, plus per-app Overview, Connections, Servers, and Permissions tabs.
+- Shows protocol filter chips for All, HTTP, HTTPS, TLS, SSL, DNS, and Other.
 - Lists installed launchable apps visible to Android's package-visibility rules, with names, icons, and package IDs.
 - Shows per-UID received and transmitted byte counters using Android `TrafficStats` when the device exposes them.
 - Refreshes the dashboard every two seconds without rebuilding the app list.
 - Shows `Unavailable` rather than falsely displaying `0 B` when Android does not expose a counter.
 - Builds a universal APK with `minSdk 21` (Android 5.0+) and `targetSdk 35`.
 
+The protocol chips and connection-related sections are currently interface/navigation only: **they do not yet display captured network events**. The build has no packet-capture engine, so it cannot truthfully show active remote IPs, DNS queries, HTTP/TLS status, connection counts, servers, or countries. Those views deliberately show an honest empty state instead of fabricated data.
+
 Counters are cumulative since device boot. Apps sharing a UID can share counters, and Android may return unavailable values. The aggregate covers launchable app UIDs in the app inventory; it is not a device-wide total.
 
-## Not implemented
+## Network capture not implemented
 
-This build does **not** capture packets or identify remote IP addresses, ports, DNS domains, hostnames, encryption status, countries, services, or connection history. It does not run a VPN, block traffic, inspect TLS handshakes, or decrypt HTTPS. Raising the target SDK or broadening the Android version range cannot add those capabilities. A genuine connection monitor for modern Android needs a carefully tested `VpnService` packet-forwarding implementation; this project does not yet contain one.
+This build does **not** capture packets or identify remote IP addresses, ports, DNS domains, hostnames, encryption status, countries, services, or connection history. It does not run a VPN, block traffic, inspect TLS handshakes, or decrypt HTTPS. Raising the target SDK or broadening the Android version range cannot add those capabilities. A genuine no-root connection monitor needs a carefully tested local `VpnService` packet-forwarding implementation and Android's user VPN consent; this project does not yet contain one.
+
+Even with a capture engine, TLS/HTTPS payloads are encrypted. A monitor can classify visible TLS metadata, but cannot promise to read HTTPS contents or protected DNS queries without additional explicit interception and app trust compatibility.
 
 ## Build locally
 
