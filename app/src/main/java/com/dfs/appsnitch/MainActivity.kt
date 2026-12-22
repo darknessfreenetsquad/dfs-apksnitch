@@ -34,13 +34,14 @@ class MainActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var apps: List<ApplicationInfo>
     private var filter = ""
+    private val appTrafficLabels = mutableMapOf<Int, MutableList<TextView>>()
     private val handler = Handler(Looper.getMainLooper())
     private val previous = mutableMapOf<Int, Pair<Long, Long>>()
     private val sampler = object : Runnable {
         override fun run() {
             if (!isFinishing) {
                 updateTrafficSummary()
-                if (::appList.isInitialized) populateApps()
+                updateAppTrafficLabels()
                 handler.postDelayed(this, 2000)
             }
         }
@@ -131,26 +132,31 @@ class MainActivity : Activity() {
     private fun populateApps() {
         if (!::appList.isInitialized) return
         appList.removeAllViews()
+        appTrafficLabels.clear()
         val visible = apps.filter {
             packageManager.getApplicationLabel(it).toString().lowercase(Locale.ROOT).contains(filter) ||
                 it.packageName.lowercase(Locale.ROOT).contains(filter)
         }
         visible.forEach { app ->
-            val rx = TrafficStats.getUidRxBytes(app.uid).coerceAtLeast(0L)
-            val tx = TrafficStats.getUidTxBytes(app.uid).coerceAtLeast(0L)
+            val rx = TrafficStats.getUidRxBytes(app.uid)
+            val tx = TrafficStats.getUidTxBytes(app.uid)
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(7, 8, 7, 8); setBackgroundColor(rowColor) }
             val icon = ImageView(this).apply { setImageDrawable(packageManager.getApplicationIcon(app)); scaleType = ImageView.ScaleType.FIT_CENTER }
             row.addView(icon, LinearLayout.LayoutParams(34, 34))
             val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 4, 0) }
             info.addView(text(packageManager.getApplicationLabel(app).toString(), 13, Color.WHITE, true))
             info.addView(text(app.packageName, 9, muted, false).apply { setPadding(0, 3, 0, 0) })
-            info.addView(text("↓ ${formatBytes(rx)}   ↑ ${formatBytes(tx)}", 10, green, true).apply { setPadding(0, 4, 0, 0) })
+            val trafficLabel = text("↓ ${formatCounter(rx)}   ↑ ${formatCounter(tx)}", 10, green, true).apply { setPadding(0, 4, 0, 0) }
+            appTrafficLabels.getOrPut(app.uid) { mutableListOf() }.add(trafficLabel)
+            info.addView(trafficLabel)
             row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
             val lp = LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = 4
             appList.addView(row, lp)
             row.setOnClickListener {
+                val currentRx = TrafficStats.getUidRxBytes(app.uid)
+                val currentTx = TrafficStats.getUidTxBytes(app.uid)
                 AlertDialog.Builder(this).setTitle(packageManager.getApplicationLabel(app))
-                    .setMessage("Package: ${app.packageName}\nUID: ${app.uid}\nReceived since boot: ${formatBytes(rx)}\nSent since boot: ${formatBytes(tx)}\n\nThese are Android per-UID byte counters, not packet/IP inspection.")
+                    .setMessage("Package: ${app.packageName}\nUID: ${app.uid}\nReceived since boot: ${formatCounter(currentRx)}\nSent since boot: ${formatCounter(currentTx)}\n\nThese are Android per-UID byte counters, not packet/IP inspection.")
                     .setPositiveButton("OK", null).show()
             }
         }
@@ -198,6 +204,17 @@ class MainActivity : Activity() {
         totalText.text = "↓ ${formatBytes(rxTotal)}     ↑ ${formatBytes(txTotal)}"
         statusText.text = if (available > 0) "Live counters available for $available app UIDs" else "This Android device does not expose per-app counters"
     }
+
+    private fun updateAppTrafficLabels() {
+        appTrafficLabels.forEach { (uid, labels) ->
+            val rx = TrafficStats.getUidRxBytes(uid)
+            val tx = TrafficStats.getUidTxBytes(uid)
+            val value = "↓ ${formatCounter(rx)}   ↑ ${formatCounter(tx)}"
+            labels.forEach { it.text = value }
+        }
+    }
+
+    private fun formatCounter(bytes: Long): String = if (bytes < 0L) "Unavailable" else formatBytes(bytes)
 
     private fun formatBytes(bytes: Long): String = when {
         bytes < 1024 -> "$bytes B"
